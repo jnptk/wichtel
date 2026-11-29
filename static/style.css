@@ -1,0 +1,540 @@
+:root {
+  --kraft: #e8d8c3;
+  --paper: #f1e5d3;
+  --border: #cdb89c;
+  --ink: #3a2f2a;
+  --muted: #8a7868;
+  --terracotta: #c4572a;
+  --terracotta-dark: #9c4120;
+  --moss: #5f7a4a;
+  --moss-dark: #46603a;
+  --mustard: #d9a441;
+  --plum: #7a4e6d;
+  --red: #b83a4b;
+
+  --font-body: "Patrick Hand", "Comic Sans MS", cursive;
+  --font-title: "Caveat", "Segoe Script", cursive;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.5rem;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  line-height: 1.4;
+  /* kraft paper with faint speckles */
+  background-color: var(--kraft);
+  background-image:
+    radial-gradient(rgba(58, 47, 42, 0.07) 1px, transparent 1.5px),
+    radial-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1.5px);
+  background-size:
+    22px 22px,
+    37px 37px;
+  background-position:
+    0 0,
+    11px 17px;
+}
+
+main {
+  display: grid;
+  gap: 2.75rem;
+  width: 100%;
+  max-width: 28rem;
+}
+
+/* ---------- the paper card ---------- */
+.step,
+.card {
+  position: relative;
+  margin: 0;
+  padding: 2.5rem 1.75rem 1.75rem;
+  background: var(--paper);
+  border: 0;
+  border-radius: 3px 6px 4px 8px;
+  rotate: -0.8deg;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    2px 3px 0 rgba(58, 47, 42, 0.12),
+    6px 10px 18px rgba(58, 47, 42, 0.22);
+
+  &[hidden] {
+    display: none;
+  }
+
+  /* stitched border */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0.55rem;
+    border: 2px dashed var(--border);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+
+  /* washi tape */
+  &::before {
+    content: "";
+    position: absolute;
+    top: -0.9rem;
+    left: 50%;
+    width: 7rem;
+    height: 1.8rem;
+    translate: -50% 0;
+    rotate: -3deg;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(217, 164, 65, 0.75) 0 8px,
+      rgba(217, 164, 65, 0.55) 8px 16px
+    );
+    box-shadow: 0 1px 3px rgba(58, 47, 42, 0.25);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      98% 25%,
+      100% 50%,
+      98% 75%,
+      100% 100%,
+      0 100%,
+      2% 75%,
+      0 50%,
+      2% 25%
+    );
+  }
+
+  /* second card: different tape and tilt so it feels hand-placed */
+  &:nth-of-type(2) {
+    rotate: 0.7deg;
+
+    &::before {
+      rotate: 2.5deg;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(95, 122, 74, 0.7) 0 8px,
+        rgba(95, 122, 74, 0.5) 8px 16px
+      );
+    }
+  }
+
+  /* third card: plum tape */
+  &:nth-of-type(3) {
+    rotate: -0.4deg;
+
+    &::before {
+      left: 30%;
+      rotate: -1.5deg;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(122, 78, 109, 0.6) 0 8px,
+        rgba(122, 78, 109, 0.42) 8px 16px
+      );
+    }
+  }
+
+  & p {
+    margin: 0.9rem 0 0;
+  }
+}
+
+/* ---------- title ---------- */
+h2 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-title);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--plum);
+
+  /* hand-drawn underline */
+  &::after {
+    content: "";
+    display: block;
+    width: 5rem;
+    height: 6px;
+    margin-top: 0.2rem;
+    background: var(--terracotta);
+    border-radius: 50% 40% 60% 30% / 100% 100% 40% 40%;
+    rotate: -1.5deg;
+    opacity: 0.8;
+  }
+}
+
+/* ---------- fields ---------- */
+.form-field {
+  position: relative;
+  z-index: 1; /* sit above the stitched border */
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 1.1rem;
+
+  &[hidden] {
+    display: none;
+  }
+
+  & label {
+    font-size: 1.05rem;
+    color: var(--plum);
+  }
+
+  /* radio rows */
+  &:has(input[type="radio"]) {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 0.7rem;
+
+    & label {
+      padding: 0 0.35rem;
+      font-size: 1.15rem;
+      color: var(--ink);
+      cursor: pointer;
+      background: linear-gradient(transparent 55%, transparent 55%);
+      background-repeat: no-repeat;
+      background-size: 0% 100%;
+      transition: background-size 0.25s ease;
+    }
+
+    /* highlighter-marker swipe on the chosen option */
+    &:has(input:checked) label {
+      background-image: linear-gradient(
+        transparent 40%,
+        rgba(217, 164, 65, 0.55) 40% 90%,
+        transparent 90%
+      );
+      background-size: 100% 100%;
+    }
+  }
+}
+
+input[type="text"],
+input[type="date"],
+input[type="number"] {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.45);
+  border: 2px solid var(--border);
+  border-radius: 4px 7px 5px 8px;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
+
+  &::placeholder {
+    color: var(--muted);
+  }
+
+  &:focus-visible {
+    outline: none;
+    background: rgba(255, 255, 255, 0.75);
+    border-color: var(--terracotta);
+    box-shadow: 3px 3px 0 rgba(196, 87, 42, 0.25);
+  }
+
+  &:user-invalid {
+    border-color: var(--red);
+    box-shadow: 3px 3px 0 rgba(184, 58, 75, 0.2);
+  }
+}
+
+/* ---------- hand-drawn radios ---------- */
+input[type="radio"] {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.5);
+  border: 2px solid var(--ink);
+  border-radius: 52% 48% 55% 45% / 48% 55% 45% 52%; /* slightly wobbly circle */
+  transition:
+    rotate 0.2s,
+    background 0.15s;
+
+  /* the "stamp" */
+  &::after {
+    content: "";
+    width: 0.85rem;
+    height: 0.85rem;
+    background: var(--terracotta);
+    border-radius: 45% 55% 50% 50% / 55% 45% 55% 45%;
+    scale: 0;
+    rotate: -20deg;
+    transition: scale 0.18s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  &:checked {
+    rotate: 8deg;
+    background: var(--paper);
+
+    &::after {
+      scale: 1;
+    }
+  }
+
+  &:hover:not(:checked) {
+    background: rgba(217, 164, 65, 0.3);
+  }
+
+  &:focus-visible {
+    outline: 2px dashed var(--terracotta);
+    outline-offset: 3px;
+  }
+}
+
+/* ---------- sticker buttons ---------- */
+button,
+a.button {
+  display: inline-block;
+  text-decoration: none;
+  position: relative;
+  z-index: 1;
+  margin-top: 1.6rem;
+  padding: 0.55rem 1.4rem;
+  font-family: var(--font-title);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--terracotta);
+  border: 2px solid var(--terracotta-dark);
+  border-radius: 6px 10px 7px 11px;
+  rotate: -1.5deg;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition:
+    translate 0.1s,
+    box-shadow 0.1s,
+    rotate 0.15s;
+
+  &:hover {
+    rotate: 0.5deg;
+    translate: -1px -1px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  &:active {
+    translate: 2px 2px;
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  &:focus-visible {
+    outline: 2px dashed var(--ink);
+    outline-offset: 3px;
+  }
+
+  &[type="submit"] {
+    background: var(--moss);
+    border-color: var(--moss-dark);
+  }
+
+  /* "Back" looks like a little paper tag */
+  &[data-prev] {
+    margin: 0 0 0.75rem;
+    padding: 0.1rem 0.8rem 0.1rem 1rem;
+    font-size: 1.15rem;
+    color: var(--plum);
+    background: var(--kraft);
+    border: 2px dashed var(--border);
+    border-radius: 3px 12px 12px 3px;
+    box-shadow: 2px 2px 0 rgba(58, 47, 42, 0.15);
+    rotate: 1deg;
+
+    &:hover {
+      background: #dcc9ae;
+    }
+  }
+
+  /* small sticker, e.g. "Copy" next to a link */
+  &.small {
+    flex: none;
+    margin: 0;
+    padding: 0.2rem 0.9rem;
+    font-size: 1.2rem;
+    background: var(--plum);
+    border-color: #5c3a52;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* the little "×" to remove someone */
+  &.remove {
+    margin: 0;
+    padding: 0 0.5rem;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    rotate: 0deg;
+
+    &:hover {
+      color: var(--red);
+      translate: none;
+      box-shadow: none;
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    rotate: -1.5deg;
+    translate: none;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+}
+
+/* ---------- bits of text ---------- */
+.eyebrow {
+  margin: 0 0 0.1rem !important;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.form-field .hint {
+  margin: 0.1rem 0 0;
+}
+
+.field-error {
+  margin: 0.35rem 0 0 !important;
+  font-size: 1rem;
+  color: var(--red);
+}
+
+/* a sticky note */
+.notice {
+  position: relative;
+  padding: 0.7rem 0.9rem;
+  background: #f6e3a8;
+  border-radius: 2px;
+  rotate: 0.6deg;
+  box-shadow: 2px 3px 6px rgba(58, 47, 42, 0.18);
+}
+
+/* event facts */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  margin: 1rem 0 0;
+
+  & dt {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  & dd {
+    margin: 0;
+    color: var(--ink);
+  }
+}
+
+/* participant list as a hand-written list on lined paper */
+.people {
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.3rem;
+    padding: 0.15rem 0.25rem;
+    border-bottom: 1.5px dashed var(--border);
+    font-size: 1.25rem;
+
+    &::before {
+      content: "✶";
+      margin-right: 0.6rem;
+      color: var(--terracotta);
+    }
+
+    & > span {
+      flex: 1;
+    }
+  }
+}
+
+.tag {
+  margin-left: 0.4rem;
+  padding: 0 0.45rem;
+  font-size: 0.95rem;
+  color: var(--paper);
+  background: var(--moss);
+  border-radius: 3px 8px 4px 7px;
+}
+
+/* the reveal: a gift tag on a string */
+.gift-tag {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  margin: 1.4rem auto 0.4rem;
+  padding: 1rem 1.5rem 1.1rem 2.4rem;
+  width: fit-content;
+  max-width: 100%;
+  background: #fff8ec;
+  border: 2px solid var(--terracotta);
+  border-radius: 14px 6px 8px 14px;
+  box-shadow: 3px 4px 0 rgba(58, 47, 42, 0.15);
+  rotate: -2deg;
+
+  /* the hole for the string */
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    width: 0.6rem;
+    height: 0.6rem;
+    translate: 0 -50%;
+    border: 2px solid var(--terracotta);
+    border-radius: 50%;
+  }
+}
+
+.gift-tag-label {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.gift-tag-name {
+  font-family: var(--font-title);
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--terracotta-dark);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* link + copy button */
+.copy-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  & input {
+    min-width: 0;
+    font-size: 1rem;
+  }
+}

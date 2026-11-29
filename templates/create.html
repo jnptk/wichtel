@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error %}
+
+{% block content %}
+  {# step 2 opens first when the server reports a problem with one of its fields #}
+  {% set step2_errors = errors.keys() | select("in", ["title", "gift_date", "draw_date", "budget", "_"]) | list %}
+  <form
+    action="{{ url_for('create_event') }}"
+    method="post"
+    data-steps
+    data-start-step="{{ 1 if step2_errors else 0 }}"
+  >
+    <fieldset class="step">
+      <h2>Who is joining in on the fun?</h2>
+      <div class="form-field">
+        <label for="name">Your Name</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          value="{{ values.name or '' }}"
+          maxlength="100"
+          required
+        />
+        {{ error(errors, "name") }}
+      </div>
+      <div class="form-field">
+        <input
+          type="radio"
+          id="org-both"
+          name="organizing"
+          value="participating"
+          {% if values.organizing != "organizer-only" %}checked{% endif %}
+          required
+        />
+        <label for="org-both">I'm organizing and participating</label>
+      </div>
+      <div class="form-field">
+        <input
+          type="radio"
+          id="org-only"
+          name="organizing"
+          value="organizer-only"
+          {% if values.organizing == "organizer-only" %}checked{% endif %}
+        />
+        <label for="org-only">I'm just organizing</label>
+      </div>
+      {{ error(errors, "organizing") }}
+      <button type="button" data-next>Next</button>
+    </fieldset>
+
+    <fieldset class="step">
+      <h2>The details</h2>
+      <button type="button" data-prev>Back</button>
+      {{ error(errors, "_") }}
+      <div class="form-field">
+        <label for="title">Name</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          value="{{ values.title or '' }}"
+          placeholder="Office Wichteln {{ today.year }}"
+          maxlength="100"
+          required
+        />
+        {{ error(errors, "title") }}
+      </div>
+      <div class="form-field">
+        <label for="gift-date">When will gifts be exchanged?</label>
+        <input
+          type="date"
+          id="gift-date"
+          name="gift_date"
+          value="{{ values.gift_date or '' }}"
+          min="{{ today.isoformat() }}"
+          required
+        />
+        {{ error(errors, "gift_date") }}
+      </div>
+      <div class="form-field">
+        <label for="draw-date">When should the names be drawn?</label>
+        <input
+          type="date"
+          id="draw-date"
+          name="draw_date"
+          value="{{ values.draw_date or '' }}"
+          min="{{ today.isoformat() }}"
+          required
+        />
+        <p class="hint">
+          Until then, people can join with the invitation link. You can also
+          draw early from your organizer page.
+        </p>
+        {{ error(errors, "draw_date") }}
+      </div>
+      <div class="form-field">
+        <label for="budget">Gift budget (€)</label>
+        <input
+          type="number"
+          id="budget"
+          name="budget"
+          value="{{ values.budget or '' }}"
+          min="0"
+          step="1"
+        />
+        {{ error(errors, "budget") }}
+      </div>
+      <button type="submit">Create</button>
+    </fieldset>
+  </form>
+{% endblock %}

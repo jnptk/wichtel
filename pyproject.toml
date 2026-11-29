@@ -1,0 +1,70 @@
+[project]
+name = "wichtel"
+version = "0.1.0"
+description = "A simple, self-hosted secret santa for you & your friends."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.142.2",
+    "python-multipart>=0.0.32",
+]
+
+[tool.uv]
+managed = true
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+fix = true
+lint.select = [
+    # flake8-2020
+    "YTT",
+    # flake8-bandit
+    "S",
+    # flake8-bugbear
+    "B",
+    # flake8-builtins
+    "A",
+    # flake8-comprehensions
+    "C4",
+    # flake8-debugger
+    "T10",
+    # flake8-simplify
+    "SIM",
+    # mccabe
+    "C90",
+    # pycodestyle
+    "E", "W",
+    # pyflakes
+    "F",
+    # pygrep-hooks
+    "PGH",
+    # pyupgrade
+    "UP",
+    # ruff
+    "RUF",
+]
+lint.ignore = [
+    # DoNotAssignLambda
+    "E731",
+]
+
+[tool.ruff.lint.isort]
+case-sensitive = false
+no-sections = true
+force-single-line = true
+from-first = true
+lines-after-imports = 2
+lines-between-types = 1
+order-by-type = false
+
+[tool.ruff.format]
+preview = true
+
+[dependency-groups]
+test = [
+    "pytest>=9.2.0",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"{tests.py,tests/*}" = ["E501", "RUF001", "S101"]

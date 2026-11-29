@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Oops · Wichtel{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h2>Oops!</h2>
+    <p>{{ message }}</p>
+    <a class="button" href="{{ url_for('create_page') }}">Start a new event</a>
+  </section>
+{% endblock %}

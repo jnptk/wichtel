@@ -1,0 +1,11 @@
+.git
+.venv
+.ruff_cache
+.pytest_cache
+__pycache__
+*.py[oc]
+*.db
+web
+tests.py
+Dockerfile
+.dockerignore

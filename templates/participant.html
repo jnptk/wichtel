@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import event_meta, copy_field %}
+
+{% block title %}{{ event.title }} · Wichtel{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <p class="eyebrow">Hi {{ me.name }}!</p>
+    <h2>{{ event.title }}</h2>
+
+    {% if receiver %}
+      <div class="gift-tag">
+        <span class="gift-tag-label">You are the Wichtel for</span>
+        <span class="gift-tag-name">{{ receiver }}</span>
+      </div>
+      <p class="hint">Shh, don't tell anyone.</p>
+    {% elif draw_due %}
+      <p>
+        The draw date has passed, but there are only
+        {{ participants | length }} of the {{ min_participants }} people
+        needed. Names will be drawn as soon as enough people join.
+      </p>
+    {% else %}
+      <p>
+        You're in! Names will be drawn on
+        <strong>{{ event.draw_date | nice_date }}</strong>. Come back to
+        this page then to find out who you're gifting.
+      </p>
+    {% endif %}
+
+    {{ event_meta(event) }}
+
+    {% if is_new %}
+      <p class="notice">
+        <strong>Bookmark this page.</strong> It's your personal link, and
+        it's the only way to see who you drew.
+      </p>
+    {% endif %}
+    {{ copy_field("personal-url", "Your personal link (keep it to yourself)", personal_url) }}
+  </section>
+
+  <section class="card">
+    <h2>Who's in</h2>
+    <ul class="people">
+      {% for p in participants %}
+        <li>
+          <span>
+            {{ p.name }}
+            {% if p.id == me.id %}<span class="tag">you</span>{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

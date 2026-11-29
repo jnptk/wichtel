@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import error, event_meta %}
+
+{% block title %}Join {{ event.title }} · Wichtel{% endblock %}
+
+{% block content %}
+  {% if event.drawn_at %}
+    <section class="card">
+      <h2>{{ event.title }}</h2>
+      <p>
+        Sorry, you're too late: the names for this event have already been
+        drawn. Ask {{ event.organizer }} if anything can still be done.
+      </p>
+    </section>
+  {% else %}
+    <form action="{{ url_for('join_event', event_id=event.id) }}" method="post">
+      <fieldset class="step">
+        <p class="eyebrow">You're invited to</p>
+        <h2>{{ event.title }}</h2>
+        {{ event_meta(event) }}
+        <p class="hint">
+          {% if count == 0 %}
+            Be the first to join!
+          {% elif count == 1 %}
+            1 person has joined so far.
+          {% else %}
+            {{ count }} people have joined so far.
+          {% endif %}
+        </p>
+
+        {{ error(errors, "_") }}
+        <div class="form-field">
+          <label for="name">Your Name</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            value="{{ values.name or '' }}"
+            maxlength="100"
+            autocomplete="given-name"
+            required
+            autofocus
+          />
+          {{ error(errors, "name") }}
+        </div>
+        <button type="submit">Join in</button>
+      </fieldset>
+    </form>
+  {% endif %}
+{% endblock %}

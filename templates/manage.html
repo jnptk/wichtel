@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% from "_macros.html" import event_meta, copy_field %}
+
+{% block title %}{{ event.title }} · Organizer · Wichtel{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <p class="eyebrow">Organizer page</p>
+    <h2>{{ event.title }}</h2>
+    {{ event_meta(event) }}
+
+    {% if is_new %}
+      <p class="notice">
+        Your event is ready! <strong>Bookmark this page</strong>: its address
+        is your organizer key and there is no other way back here.
+      </p>
+    {% else %}
+      <p class="hint">
+        Keep this page's address to yourself. Anyone who has it can manage
+        the event.
+      </p>
+    {% endif %}
+
+    {% if not event.drawn_at %}
+      {{ copy_field("invite-url", "Invitation link: share it with everyone", invite_url) }}
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Who's in</h2>
+    {% if participants %}
+      <ul class="people">
+        {% for p in participants %}
+          <li>
+            <span>
+              {{ p.name }}
+              {% if p.is_organizer %}<span class="tag">you</span>{% endif %}
+            </span>
+            {% if not event.drawn_at %}
+              <form
+                action="{{ url_for('remove_participant', admin_token=event.admin_token, participant_id=p.id) }}"
+                method="post"
+                data-confirm="Remove {{ p.name }} from the event?"
+              >
+                <button type="submit" class="remove" aria-label="Remove {{ p.name }}">
+                  ×
+                </button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="hint">Nobody yet. Send the invitation link around!</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>The draw</h2>
+    {% if error == "too-few" %}
+      <p class="field-error">
+        You need at least {{ min_participants }} people to draw names.
+      </p>
+    {% elif error == "drawn" %}
+      <p class="field-error">The names have already been drawn.</p>
+    {% endif %}
+
+    {% if event.drawn_at %}
+      <p>
+        Names were drawn on {{ event.drawn_at | nice_date }}. Everyone can see
+        who they're gifting on their personal page.
+      </p>
+      {% if me %}
+        <div class="gift-tag">
+          <span class="gift-tag-label">You are the Wichtel for</span>
+          <span class="gift-tag-name">{{ my_receiver }}</span>
+        </div>
+      {% else %}
+        <p class="hint">
+          You're only organizing, so the pairs stay a secret, even from you.
+        </p>
+      {% endif %}
+    {% else %}
+      {% if draw_due %}
+        <p>
+          The draw date has passed, but there are only
+          {{ participants | length }} of the {{ min_participants }} people
+          needed. Names will be drawn as soon as enough people join.
+        </p>
+      {% else %}
+        <p>
+          Names will be drawn automatically on
+          <strong>{{ event.draw_date | nice_date }}</strong>. After that,
+          nobody can join anymore.
+        </p>
+      {% endif %}
+      <form
+        action="{{ url_for('draw_now', admin_token=event.admin_token) }}"
+        method="post"
+        data-confirm="Draw names now? Nobody will be able to join afterwards."
+      >
+        <button
+          type="submit"
+          {% if participants | length < min_participants %}disabled{% endif %}
+        >
+          Draw names now
+        </button>
+        {% if participants | length < min_participants %}
+          <p class="hint">
+            At least {{ min_participants }} people need to join first.
+          </p>
+        {% endif %}
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}
