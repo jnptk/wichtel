@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("fonts/patrick-hand/PatrickHand-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Caveat";
+  src: url("fonts/caveat/Caveat-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --kraft: #e8d8c3;
   --paper: #f1e5d3;
