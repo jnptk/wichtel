@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 import main
 import pytest
+import re
 
 
 TODAY = date.today()
@@ -496,6 +497,44 @@ def test_pages_have_noindex_meta_tag(client, new_client):
 
     for path in ["/", manage, f"/join/{event_id}", personal, "/manage/nope"]:
         assert meta in new_client().get(path).text, path
+
+
+# ---------- privacy ----------
+
+
+@pytest.mark.parametrize(
+    "path", ["/", "/robots.txt", "/static/style.css", "/manage/nope", "/me/nope"]
+)
+def test_every_response_has_no_referrer_policy(client, path):
+    assert client.get(path).headers["Referrer-Policy"] == "no-referrer"
+
+
+def test_pages_and_redirects_are_not_cached(client, new_client):
+    resp = client.post("/events", data=event_form())
+    assert resp.headers["Cache-Control"] == "no-store"
+
+    manage = resp.headers["location"]
+    _, event_id = create_event(client)
+    personal = join(new_client(), event_id, "Bob")
+    for path in ["/", manage, f"/join/{event_id}", personal, "/manage/nope"]:
+        assert new_client().get(path).headers["Cache-Control"] == "no-store", path
+
+
+def test_static_files_may_be_cached(client):
+    for path in ["/static/style.css", "/static/main.js"]:
+        assert "no-store" not in client.get(path).headers.get("Cache-Control", "")
+
+
+def test_fonts_are_self_hosted(client):
+    page = client.get("/").text
+    css = client.get("/static/style.css").text
+
+    assert "googleapis" not in page
+    assert "gstatic" not in page
+    assert "url(" in css
+    for url in re.findall(r'url\("([^"]+)"\)', css):
+        assert not url.startswith(("http:", "https:", "//")), url
+        assert client.get(f"/static/{url}").status_code == 200, url
 
 
 # ---------- helpers ----------

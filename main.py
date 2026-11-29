@@ -200,11 +200,18 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 
-# every page is reachable only through secret links, so keep search engines out
+# every page is reachable only through secret links, so keep them private
 @app.middleware("http")
-async def no_index(request: Request, call_next):
+async def privacy_headers(request: Request, call_next):
     response = await call_next(request)
+    # keep search engines out
     response.headers["X-Robots-Tag"] = "noindex"
+    # never pass the secret URL on to other sites
+    response.headers["Referrer-Policy"] = "no-referrer"
+    # don't let browsers or proxies keep copies of pages (e.g. someone's match);
+    # static assets hold nothing secret and may be cached
+    if not request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-store"
     return response
 
 
