@@ -464,6 +464,40 @@ def test_draw_is_always_a_single_circle(client, new_client, size):
         assert visited == set(pairs)
 
 
+# ---------- search engines ----------
+
+
+def test_robots_txt_disallows_everything(client):
+    resp = client.get("/robots.txt")
+
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/plain")
+    assert resp.text == "User-agent: *\nDisallow: /\n"
+
+
+@pytest.mark.parametrize(
+    "path", ["/", "/robots.txt", "/static/style.css", "/manage/nope", "/me/nope"]
+)
+def test_every_response_has_noindex_header(client, path):
+    assert client.get(path).headers["X-Robots-Tag"] == "noindex"
+
+
+def test_noindex_header_on_redirects(client):
+    resp = client.post("/events", data=event_form())
+
+    assert resp.status_code == 303
+    assert resp.headers["X-Robots-Tag"] == "noindex"
+
+
+def test_pages_have_noindex_meta_tag(client, new_client):
+    manage, event_id = create_event(client)
+    personal = join(new_client(), event_id, "Bob")
+    meta = '<meta name="robots" content="noindex" />'
+
+    for path in ["/", manage, f"/join/{event_id}", personal, "/manage/nope"]:
+        assert meta in new_client().get(path).text, path
+
+
 # ---------- helpers ----------
 
 
