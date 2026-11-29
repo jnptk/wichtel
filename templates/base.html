@@ -5,6 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>{% block title %}Wichtel{% endblock %}</title>
+    {#
+      What link previews (chat apps, social media) show. Neutral by default so
+      a shared personal or organizer link never reveals names or matches.
+    #}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wichtel" />
+    <meta
+      property="og:title"
+      content="{% block preview_title %}Wichtel{% endblock %}"
+    />
+    <meta
+      property="og:description"
+      content="{% block preview_description %}Open the link to see the details.{% endblock %}"
+    />
+    <meta name="description" content="{{ self.preview_description() }}" />
+    <meta name="twitter:card" content="summary" />
     <link
       rel="preload"
       href="{{ url_for('static', path='fonts/patrick-hand/PatrickHand-Regular.ttf') }}"

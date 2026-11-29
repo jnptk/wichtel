@@ -537,6 +537,51 @@ def test_fonts_are_self_hosted(client):
         assert client.get(f"/static/{url}").status_code == 200, url
 
 
+# ---------- link previews ----------
+
+
+def preview(html: str) -> dict[str, str]:
+    """Collect the meta tags link previews read: og:*, twitter:*, description."""
+    tags = re.findall(
+        r'<meta\s+(?:property|name)="((?:og|twitter):\w+|description)"'
+        r'\s+content="([^"]*)"',
+        html,
+    )
+    return dict(tags)
+
+
+def test_personal_and_organizer_previews_reveal_nothing(client, new_client):
+    manage, event_id = create_event(client, title="Secret Office Party")
+    bob = join(new_client(), event_id, "Bob")
+    join(new_client(), event_id, "Cid")
+    client.post(f"{manage}/draw")
+
+    for path in [manage, bob]:
+        tags = preview(new_client().get(path).text)
+        assert tags["og:title"] == "Wichtel", path
+        assert tags["og:description"] == tags["description"], path
+        text = " ".join(tags.values())
+        for secret in ["Ann", "Bob", "Cid", "Secret Office Party"]:
+            assert secret not in text, (path, secret)
+
+
+def test_invitation_preview_names_the_event(client, new_client):
+    _, event_id = create_event(client, title='Ann\'s "Big" Party')
+
+    tags = preview(new_client().get(f"/join/{event_id}").text)
+
+    # quotes in the title are escaped, so they can't break out of the attribute
+    assert tags["og:title"] == "You're invited: Ann&#39;s &#34;Big&#34; Party"
+    assert "Join the secret santa" in tags["og:description"]
+    assert tags["og:description"] == tags["description"]
+
+
+def test_every_page_has_preview_tags(client):
+    for path in ["/", "/manage/nope"]:
+        tags = preview(client.get(path).text)
+        assert {"og:title", "og:description", "og:type", "description"} <= set(tags)
+
+
 # ---------- helpers ----------
 
 

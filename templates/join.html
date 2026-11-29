@@ -3,6 +3,10 @@
 
 {% block title %}Join {{ event.title }} · Wichtel{% endblock %}
 
+{# the invitation is meant to be shared, so its preview may name the event #}
+{% block preview_title %}You're invited: {{ event.title }}{% endblock %}
+{% block preview_description %}Join the event and find out who you'll be gifting.{% endblock %}
+
 {% block content %}
   {% if event.drawn_at %}
     <section class="card">
